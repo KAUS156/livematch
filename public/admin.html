@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Panel - Cricket Stream</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont,
+  'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background: #0f172a;
+  color: white;
+  padding: 16px;
+  min-height: 100vh;
+}
+
+.topbar {
+  max-width: 1000px;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.topbar a {
+  color: #22c55e;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.topbar h1 {
+  font-size: 20px;
+  color: #22c55e;
+}
+
+.wrap {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.form-box {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}
+
+.form-box h3 {
+  color: #22c55e;
+  margin-bottom: 16px;
+}
+
+.form-row {
+  margin-bottom: 14px;
+}
+
+.form-row label {
+  display: block;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="url"],
+input[type="datetime-local"] {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #22c55e;
+}
+
+.help {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+
+.btn {
+  padding: 11px 16px;
+  border-radius: 8px;
+  background: #22c55e;
+  color: #000;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn.save {
+  width: 100%;
+}
+
+.btn.cancel {
+  background: #334155;
+  color: white;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.btn.edit {
+  background: #f59e0b;
+  color: #000;
+}
+
+.btn.del {
+  background: #ef4444;
+  color: white;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #22c55e;
+}
+
+.status-box {
+  background: #0f172a;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+.match-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.match-card {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.match-card h4 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.match-card .time {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.match-card .link {
+  color: #94a3b8;
+  font-size: 11px;
+  word-break: break-all;
+  margin-bottom: 8px;
+}
+
+.match-card .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.badge {
+  display: inline-block;
+  background: #ef4444;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  margin-left: 6px;
+}
+
+.empty {
+  color: #94a3b8;
+  text-align: center;
+  padding: 40px;
+}
+
+#notAdmin {
+  text-align: center;
+  margin-top: 80px;
+  color: #94a3b8;
+}
+
+#notAdmin a {
+  color: #22c55e;
+}
+
+.message {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #22c55e;
+  word-break: break-word;
+}
+
+@media(max-width:500px) {
+  .topbar h1 {
+    font-size: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="notAdmin" style="display:none;">
+  <h2>Admin access required</h2>
+  <p>Please <a href="/">login</a> with admin Google account.</p>
+</div>
+
+<div id="adminPanel" style="display:none;">
+
+  <div class="topbar">
+    <a href="/">← Back to Home</a>
+    <h1>Cricket Stream Admin</h1>
+  </div>
+
+  <div class="wrap">
+
+    <div class="form-box">
+
+      <h3 id="formTitle">+ Add New Match</h3>
+
+      <input type="hidden" id="matchId">
+
+      <div class="form-row">
+        <label>Match Title *</label>
+        <input
+          type="text"
+          id="title"
+          placeholder="India vs Sri Lanka - Final">
+      </div>
+
+      <div class="form-row">
+        <label>Team A</label>
+        <input type="text" id="teamA" placeholder="India">
+      </div>
+
+      <div class="form-row">
+        <label>Team B</label>
+        <input type="text" id="teamB" placeholder="Sri Lanka">
+      </div>
+
+      <div class="form-row">
+        <label>Match Time *</label>
+        <input type="datetime-local" id="matchTime">
+      </div>
+
+      <div class="form-row">
+        <label>Video Page / Direct Video URL *</label>
+        <input
+          type="url"
+          id="videoLink"
+          placeholder="https://example.com/video">
+        <p class="help">
+          YouTube, MP4, HLS or a video provider webpage.
+        </p>
+      </div>
+
+      <div class="form-row">
+        <label>Official Embed URL (Optional)</label>
+        <input
+          type="url"
+          id="embedUrl"
+          placeholder="https://provider.com/embed/video-id">
+        <p class="help">
+          Enter only an embed URL officially supplied or permitted
+          by the video provider. A normal webpage URL is not an embed URL.
+        </p>
+      </div>
+
+      <div class="form-row">
+        <label>Thumbnail URL</label>
+        <input
+          type="url"
+          id="thumbnail"
+          placeholder="https://example.com/thumbnail.jpg">
+      </div>
+
+      <div class="status-box" id="videoStatus">
+        Video type: Waiting for URL
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="isLive">
+        <label for="isLive">Mark as LIVE</label>
+      </div>
+
+      <button class="btn save" id="saveBtn" onclick="saveMatch()">
+        Save Match
+      </button>
+
+      <button
+        class="btn cancel"
+        id="cancelBtn"
+        style="display:none;"
+        onclick="resetForm()">
+        Cancel Edit
+      </button>
+
+      <div id="message" class="message"></div>
+
+    </div>
+
+    <h3 style="margin-bottom:12px;color:#22c55e;">
+      All Matches
+    </h3>
+
+    <div id="matchList" class="match-cards">
+      <div class="empty">Loading matches...</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+<script>
+/* =================================
+   FIREBASE INITIALIZATION
+================================= */
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let matchesCache = new Map();
+
+/* =================================
+   SECURITY HELPERS
+================================= */
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      return null;
+    }
+
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+/* =================================
+   VIDEO DETECTION
+================================= */
+
+function detectVideoType(value) {
+
+  if (!value) return "Not selected";
+
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname.toLowerCase();
+
+    if (host === "youtu.be" ||
+        host === "youtube.com" ||
+        host === "www.youtube.com" ||
+        host === "m.youtube.com") {
+      return "YouTube";
+    }
+
+    if (/\.m3u8$/i.test(path)) {
+      return "HLS Streaming";
+    }
+
+    if (/\.(mp4|webm|ogg)$/i.test(path)) {
+      return "Direct Video";
+    }
+
+    if (host.includes("airtelxstream.in")) {
+      return "Airtel Xstream Webpage - Embed permission required";
+    }
+
+    return "External Webpage - Official embed may be required";
+
+  } catch {
+    return "Invalid URL";
+  }
+}
+
+function updateVideoStatus() {
+
+  const page = document.getElementById("videoLink").value.trim();
+  const embed = document.getElementById("embedUrl").value.trim();
+
+  const pageType = detectVideoType(page);
+
+  let status = "Video type: " + pageType;
+
+  if (embed) {
+    status += "\nOfficial embed URL: Provided - verify provider permission";
+  } else if (pageType.includes("Airtel Xstream")) {
+    status += "\nNo official embed URL provided.";
+  }
+
+  document.getElementById("videoStatus").textContent = status;
+}
+
+document.getElementById("videoLink")
+  .addEventListener("input", updateVideoStatus);
+
+document.getElementById("embedUrl")
+  .addEventListener("input", updateVideoStatus);
+
+/* =================================
+   AUTHENTICATION
+================================= */
+
+auth.onAuthStateChanged(user => {
+
+  currentUser = user;
+
+  const adminEmail =
+    typeof ADMIN_EMAIL === "string"
+      ? ADMIN_EMAIL.trim().toLowerCase()
+      : "";
+
+  const isAdmin =
+    user &&
+    user.email &&
+    user.email.toLowerCase() === adminEmail;
+
+  if (!isAdmin) {
+
+    document.getElementById("notAdmin").style.display = "block";
+    document.getElementById("adminPanel").style.display = "none";
+
+    return;
+  }
+
+  document.getElementById("notAdmin").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+
+  loadMatches();
+});
+
+/* =================================
+   LOAD MATCHES
+================================= */
+
+async function loadMatches() {
+
+  const list = document.getElementById("matchList");
+
+  list.textContent = "Loading matches...";
+
+  try {
+
+    const snapshot = await db
+      .collection("matches")
+      .orderBy("matchTime", "asc")
+      .get();
+
+    list.replaceChildren();
+    matchesCache.clear();
+
+    if (snapshot.empty) {
+      list.innerHTML =
+        '<div class="empty">No matches yet. Add one above.</div>';
+      return;
+    }
+
+    snapshot.forEach(doc => {
+
+      const match = doc.data();
+
+      matchesCache.set(doc.id, {
+        ...match,
+        id: doc.id
+      });
+
+      const card = document.createElement("div");
+      card.className = "match-card";
+
+      const heading = document.createElement("h4");
+      heading.textContent = match.title || "Cricket Match";
+
+      if (match.isLive) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "LIVE";
+        heading.appendChild(badge);
+      }
+
+      const time = document.createElement("div");
+      time.className = "time";
+
+      if (match.matchTime) {
+        const date = match.matchTime.toDate
+          ? match.matchTime.toDate()
+          : new Date(match.matchTime);
+
+        time.textContent = date.toLocaleString("en-IN");
+      }
+
+      const video = document.createElement("div");
+      video.className = "link";
+      video.textContent =
+        "Video: " + (match.videoLink || "Not available");
+
+      const embed = document.createElement("div");
+      embed.className = "link";
+      embed.textContent =
+        "Embed: " + (match.embedUrl || "Not provided");
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const edit = document.createElement("button");
+      edit.className = "btn edit";
+      edit.textContent = "Edit";
+      edit.onclick = () => editMatch(doc.id);
+
+      const del = document.createElement("button");
+      del.className = "btn del";
+      del.textContent = "Delete";
+      del.onclick = () => deleteMatch(doc.id);
+
+      actions.append(edit, del);
+      card.append(heading, time, video, embed, actions);
+
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+
+    console.error("Load matches error:", error);
+
+    list.textContent =
+      "Unable to load matches: " + error.message;
+  }
+}
+
+/* =================================
+   SAVE MATCH
+================================= */
+
+async function saveMatch() {
+
+  if (!currentUser ||
+      currentUser.email?.toLowerCase() !==
+      ADMIN_EMAIL.trim().toLowerCase()) {
+    alert("Admin access required.");
+    return;
+  }
+
+  const id = document.getElementById("matchId").value;
+
+  const title =
+    document.getElementById("title").value.trim();
+
+  const teamA =
+    document.getElementById("teamA").value.trim();
+
+  const teamB =
+    document.getElementById("teamB").value.trim();
+
+  const matchTimeVal =
+    document.getElementById("matchTime").value;
+
+  const videoLink =
+    document.getElementById("videoLink").value.trim();
+
+  const embedUrl =
+    document.getElementById("embedUrl").value.trim();
+
+  const thumbnail =
+    document.getElementById("thumbnail").value.trim();
+
+  const isLive =
+    document.getElementById("isLive").checked;
+
+  if (!title || !matchTimeVal || !videoLink) {
+    alert("Title, Match Time and Video URL are required.");
+    return;
+  }
+
+  const validVideo = safeURL(videoLink);
+
+  if (!validVideo) {
+    alert("Please enter a valid HTTP/HTTPS video URL.");
+    return;
+  }
+
+  if (embedUrl && !safeURL(embedUrl)) {
+    alert("Please enter a valid official embed URL.");
+    return;
+  }
+
+  if (thumbnail && !safeURL(thumbnail)) {
+    alert("Please enter a valid thumbnail URL.");
+    return;
+  }
+
+  const matchDate = new Date(matchTimeVal);
+
+  if (isNaN(matchDate.getTime())) {
+    alert("Invalid match date.");
+    return;
+  }
+
+  const data = {
+    title,
+    teamA,
+    teamB,
+
+    matchTime:
+      firebase.firestore.Timestamp.fromDate(matchDate),
+
+    videoLink: validVideo,
+    embedUrl: embedUrl ? safeURL(embedUrl) : "",
+
+    thumbnail: thumbnail ? safeURL(thumbnail) : "",
+
+    isLive,
+
+    updatedAt:
+      firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  const button = document.getElementById("saveBtn");
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+
+    if (id) {
+
+      await db.collection("matches")
+        .doc(id)
+        .update(data);
+
+      showMessage("Match updated successfully!");
+
+    } else {
+
+      data.createdAt =
+        firebase.firestore.FieldValue.serverTimestamp();
+
+      await db.collection("matches").add(data);
+
+      showMessage("Match added successfully!");
+    }
+
+    resetForm();
+    await loadMatches();
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert("Save failed: " + error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Save Match";
+  }
+}
+
+/* =================================
+   EDIT MATCH
+================================= */
+
+function editMatch(id) {
+
+  const m = matchesCache.get(id);
+
+  if (!m) return;
+
+  document.getElementById("matchId").value = m.id;
+
+  document.getElementById("title").value =
+    m.title || "";
+
+  document.getElementById("teamA").value =
+    m.teamA || "";
+
+  document.getElementById("teamB").value =
+    m.teamB || "";
+
+  if (m.matchTime) {
+
+    const date = m.matchTime.toDate
+      ? m.matchTime.toDate()
+      : new Date(m.matchTime);
+
+    const local = new Date(
+      date.getTime() - date.getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 16);
+
+    document.getElementById("matchTime").value = local;
+  }
+
+  document.getElementById("videoLink").value =
+    m.videoLink || "";
+
+  document.getElementById("embedUrl").value =
+    m.embedUrl || "";
+
+  document.getElementById("thumbnail").value =
+    m.thumbnail || "";
+
+  document.getElementById("isLive").checked =
+    !!m.isLive;
+
+  document.getElementById("formTitle").textContent =
+    "Edit Match";
+
+  document.getElementById("cancelBtn").style.display =
+    "block";
+
+  updateVideoStatus();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* =================================
+   RESET FORM
+================================= */
+
+function resetForm() {
+
+  [
+    "matchId",
+    "title",
+    "teamA",
+    "teamB",
+    "matchTime",
+    "videoLink",
+    "embedUrl",
+    "thumbnail"
+  ].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("isLive").checked = false;
+
+  document.getElementById("formTitle").textContent =
+    "+ Add New Match";
+
+  document.getElementById("cancelBtn").style.display =
+    "none";
+
+  updateVideoStatus();
+  document.getElementById("message").textContent = "";
+}
+
+/* =================================
+   DELETE MATCH
+================================= */
+
+async function deleteMatch(id) {
+
+  if (!currentUser ||
+      currentUser.email?.toLowerCase() !==
+      ADMIN_EMAIL.trim().toLowerCase()) {
+    alert("Admin access required.");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to delete this match?")) {
+    return;
+  }
+
+  try {
+
+    await db.collection("matches")
+      .doc(id)
+      .delete();
+
+    showMessage("Match deleted successfully!");
+
+    await loadMatches();
+
+  } catch (error) {
+
+    alert("Delete failed: " + error.message);
+  }
+}
+
+/* =================================
+   MESSAGE
+================================= */
+
+function showMessage(message) {
+
+  const element = document.getElementById("message");
+
+  element.textContent = message;
+
+  setTimeout(() => {
+    element.textContent = "";
+  }, 4000);
+}
+
+</script>
+
+</body>
+</html>

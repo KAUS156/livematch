@@ -1,0 +1,12 @@
+{
+  "name": "cricket-stream-firebase",
+  "version": "1.0.0",
+  "description": "Cricket live stream with Firebase Auth + Firestore",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

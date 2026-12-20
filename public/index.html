@@ -1,0 +1,843 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+
+  <title>Cricket Stream | Live Cricket</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #07111f;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #0d1b2d;
+      padding: 16px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid #203650;
+    }
+
+    .logo {
+      color: #25d98a;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 7px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .primary {
+      background: #20cf82;
+      color: #04150d;
+    }
+
+    .secondary {
+      background: #263b53;
+      color: #fff;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 25px auto;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #102c3a, #10213c);
+      padding: 28px;
+      border-radius: 13px;
+      margin-bottom: 25px;
+    }
+
+    .hero h1 {
+      font-size: clamp(25px, 5vw, 38px);
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #a9bdce;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      margin: 25px 0 15px;
+      font-size: 21px;
+    }
+
+    .matches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .match-card {
+      background: #102036;
+      border: 1px solid #203650;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .match-thumb {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #1a2b40;
+    }
+
+    .match-info {
+      padding: 15px;
+    }
+
+    .match-info h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #263b53;
+      margin-bottom: 12px;
+    }
+
+    .live {
+      color: #ff6565;
+      background: #3a1c28;
+    }
+
+    .match-info button {
+      width: 100%;
+    }
+
+    .player-section {
+      display: none;
+      margin-top: 25px;
+      background: #102036;
+      border: 1px solid #203650;
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .player-section h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .player-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .player-frame iframe,
+    .player-frame video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .player-message {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 14px;
+      padding: 25px;
+      height: 100%;
+      color: #c5d3e0;
+      line-height: 1.6;
+    }
+
+    .error {
+      color: #ff8c8c;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .empty {
+      color: #a9bdce;
+      padding: 20px;
+      background: #102036;
+      border-radius: 10px;
+      grid-column: 1 / -1;
+    }
+
+    footer {
+      padding: 30px 15px;
+      text-align: center;
+      color: #71869c;
+      font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+      header {
+        padding: 14px 4%;
+      }
+
+      .logo {
+        font-size: 16px;
+      }
+
+      .btn {
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+
+      .hero {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">🏏 CRICKET STREAM</div>
+
+  <div class="header-actions">
+
+    <a id="adminLink"
+       class="btn secondary"
+       href="admin.html"
+       style="display:none">
+      Admin
+    </a>
+
+    <button id="loginBtn" class="btn primary">
+      Google Login
+    </button>
+
+    <button id="logoutBtn"
+            class="btn secondary"
+            style="display:none">
+      Logout
+    </button>
+
+  </div>
+
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <h1>Cricket Live & Highlights</h1>
+
+    <p>
+      Cricket videos, match highlights and available
+      official live streams.
+    </p>
+
+    <p id="userInfo" style="margin-top:10px">
+      Login to your account
+    </p>
+  </section>
+
+  <section id="playerSection" class="player-section">
+
+    <h2 id="playerTitle">Video Player</h2>
+
+    <div id="playerFrame" class="player-frame">
+
+      <div class="player-message">
+        Select a match to watch.
+      </div>
+
+    </div>
+
+    <p id="playerError" class="error"></p>
+
+  </section>
+
+  <h2 class="section-title">🏏 Available Matches</h2>
+
+  <div id="matchesList" class="matches">
+    <div class="empty">Loading matches...</div>
+  </div>
+
+</main>
+
+<footer>
+  Cricket Stream | Cricket Information Platform
+</footer>
+
+
+<!-- Firebase SDK -->
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+
+<!-- IMPORTANT: Load config before application code -->
+
+<script src="./firebase-config.js"></script>
+
+
+<script>
+
+(function () {
+
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const adminLink = document.getElementById("adminLink");
+
+  const userInfo = document.getElementById("userInfo");
+  const matchesList = document.getElementById("matchesList");
+
+  const playerSection = document.getElementById("playerSection");
+  const playerFrame = document.getElementById("playerFrame");
+  const playerTitle = document.getElementById("playerTitle");
+  const playerError = document.getElementById("playerError");
+
+  let auth;
+  let db;
+  let currentHls = null;
+
+  // Firebase configuration check
+
+  if (!window.firebaseConfig) {
+
+    matchesList.innerHTML =
+      '<div class="empty">Firebase configuration missing. Check firebase-config.js</div>';
+
+    throw new Error("Firebase configuration is missing");
+
+  }
+
+  // Initialize Firebase
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(window.firebaseConfig);
+  }
+
+  auth = firebase.auth();
+  db = firebase.firestore();
+
+
+  // Google Login
+
+  loginBtn.addEventListener("click", async function () {
+
+    try {
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+
+      await auth.signInWithPopup(provider);
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Login failed: " + error.message);
+
+    }
+
+  });
+
+
+  // Logout
+
+  logoutBtn.addEventListener("click", async function () {
+
+    try {
+
+      await auth.signOut();
+
+    } catch (error) {
+
+      alert(error.message);
+
+    }
+
+  });
+
+
+  // Authentication state
+
+  auth.onAuthStateChanged(function (user) {
+
+    if (user) {
+
+      loginBtn.style.display = "none";
+      logoutBtn.style.display = "inline-block";
+
+      userInfo.textContent = "Logged in: " + user.email;
+
+      const adminEmail =
+        String(window.ADMIN_EMAIL || "").toLowerCase();
+
+      adminLink.style.display =
+        adminEmail &&
+        user.email.toLowerCase() === adminEmail
+          ? "inline-block"
+          : "none";
+
+    } else {
+
+      loginBtn.style.display = "inline-block";
+      logoutBtn.style.display = "none";
+      adminLink.style.display = "none";
+
+      userInfo.textContent = "Login to your account";
+
+    }
+
+  });
+
+
+  // URL validation
+
+  function safeURL(value) {
+
+    try {
+
+      const url = new URL(value);
+
+      if (
+        url.protocol !== "https:" &&
+        url.protocol !== "http:"
+      ) {
+        return null;
+      }
+
+      return url;
+
+    } catch {
+
+      return null;
+
+    }
+
+  }
+
+
+  // YouTube embed converter
+
+  function getYouTubeEmbed(value) {
+
+    const url = safeURL(value);
+
+    if (!url) return null;
+
+    const host = url.hostname.replace(/^www\./, "");
+
+    let videoId = null;
+
+    if (host === "youtu.be") {
+
+      videoId = url.pathname.split("/")[1];
+
+    }
+
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com"
+    ) {
+
+      videoId =
+        url.searchParams.get("v") ||
+        url.pathname.match(/\/(?:embed|shorts)\/([^/]+)/)?.[1];
+
+    }
+
+    if (!videoId) return null;
+
+    if (!/^[a-zA-Z0-9_-]{6,}$/.test(videoId)) {
+      return null;
+    }
+
+    return (
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(videoId) +
+      "?autoplay=1&rel=0"
+    );
+
+  }
+
+
+  // Stop previous player
+
+  function clearPlayer() {
+
+    if (currentHls) {
+
+      currentHls.destroy();
+      currentHls = null;
+
+    }
+
+    playerFrame.innerHTML = "";
+    playerError.textContent = "";
+
+  }
+
+
+  // External provider fallback
+
+  function showExternalPlayer(url, providerName) {
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "player-message";
+
+    const message = document.createElement("p");
+
+    message.textContent =
+      providerName +
+      " does not permit this video page to be embedded. " +
+      "Open the official website to watch.";
+
+    const link = document.createElement("a");
+
+    link.className = "btn primary";
+
+    link.textContent = "Watch on " + providerName;
+
+    link.href = url;
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    wrapper.append(message, link);
+
+    playerFrame.appendChild(wrapper);
+
+  }
+
+
+  // Main video player
+
+  function playMatch(title, videoLink, embedUrl) {
+
+    playerSection.style.display = "block";
+
+    playerTitle.textContent = title || "Cricket Video";
+
+    playerSection.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    clearPlayer();
+
+    const source = embedUrl || videoLink;
+
+    if (!source) {
+
+      playerFrame.innerHTML =
+        '<div class="player-message">Video link is not available.</div>';
+
+      return;
+
+    }
+
+    const url = safeURL(source);
+
+    if (!url) {
+
+      playerFrame.innerHTML =
+        '<div class="player-message">Invalid video URL.</div>';
+
+      return;
+
+    }
+
+    const host = url.hostname.toLowerCase();
+
+
+    // Airtel Xstream
+
+    if (
+      host === "airtelxstream.in" ||
+      host.endsWith(".airtelxstream.in")
+    ) {
+
+      showExternalPlayer(url.href, "Airtel Xstream");
+
+      return;
+
+    }
+
+
+    // YouTube
+
+    const youtubeEmbed = getYouTubeEmbed(source);
+
+    if (youtubeEmbed) {
+
+      const iframe = document.createElement("iframe");
+
+      iframe.src = youtubeEmbed;
+
+      iframe.title = "YouTube Cricket Video";
+
+      iframe.allow =
+        "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+
+      iframe.allowFullscreen = true;
+
+      playerFrame.appendChild(iframe);
+
+      return;
+
+    }
+
+
+    // Direct MP4
+
+    if (/\.mp4($|\?)/i.test(url.href)) {
+
+      const video = document.createElement("video");
+
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.src = url.href;
+
+      playerFrame.appendChild(video);
+
+      return;
+
+    }
+
+
+    // HLS stream
+
+    if (/\.m3u8($|\?)/i.test(url.href)) {
+
+      const video = document.createElement("video");
+
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+
+      playerFrame.appendChild(video);
+
+      if (window.Hls && Hls.isSupported()) {
+
+        currentHls = new Hls();
+
+        currentHls.loadSource(url.href);
+
+        currentHls.attachMedia(video);
+
+        currentHls.on(Hls.Events.ERROR, function (event, data) {
+
+          if (data.fatal) {
+
+            playerError.textContent =
+              "Unable to play this stream. Check authorized stream access.";
+
+          }
+
+        });
+
+      } else if (
+        video.canPlayType("application/vnd.apple.mpegurl")
+      ) {
+
+        video.src = url.href;
+
+      } else {
+
+        playerFrame.innerHTML =
+          '<div class="player-message">HLS playback is not supported.</div>';
+
+      }
+
+      return;
+
+    }
+
+
+    // Explicit official embed URL
+
+    if (embedUrl) {
+
+      const iframe = document.createElement("iframe");
+
+      iframe.src = url.href;
+
+      iframe.title = "Official Cricket Video";
+
+      iframe.allow =
+        "autoplay; encrypted-media; picture-in-picture; fullscreen";
+
+      iframe.allowFullscreen = true;
+
+      playerFrame.appendChild(iframe);
+
+      return;
+
+    }
+
+
+    // Other websites: external fallback
+
+    showExternalPlayer(url.href, "Video Provider");
+
+  }
+
+
+  // Load Firestore matches
+
+  async function loadMatches() {
+
+    matchesList.innerHTML =
+      '<div class="empty">Loading matches...</div>';
+
+    try {
+
+      const snapshot = await db
+        .collection("matches")
+        .orderBy("matchTime", "asc")
+        .get();
+
+      if (snapshot.empty) {
+
+        matchesList.innerHTML =
+          '<div class="empty">No matches available.</div>';
+
+        return;
+
+      }
+
+      matchesList.innerHTML = "";
+
+      snapshot.forEach(function (doc) {
+
+        const match = doc.data();
+
+        const title = match.title || "Cricket Match";
+
+        const videoLink = match.videoLink || "";
+
+        const embedUrl = match.embedUrl || "";
+
+        const thumbnailURL = safeURL(match.thumbnail || "");
+
+        const card = document.createElement("article");
+
+        card.className = "match-card";
+
+        const img = document.createElement("img");
+
+        img.className = "match-thumb";
+
+        img.alt = title;
+
+        img.loading = "lazy";
+
+        img.src = thumbnailURL
+          ? thumbnailURL.href
+          : "https://placehold.co/600x300/102036/ffffff?text=Cricket+Stream";
+
+        const info = document.createElement("div");
+
+        info.className = "match-info";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = title;
+
+        const status = document.createElement("span");
+
+        status.className =
+          "status" + (match.isLive === true ? " live" : "");
+
+        status.textContent =
+          match.isLive === true
+            ? "● LIVE"
+            : "MATCH / HIGHLIGHTS";
+
+        const watchButton = document.createElement("button");
+
+        watchButton.className = "btn primary";
+
+        watchButton.textContent = "Watch Now";
+
+        watchButton.addEventListener("click", function () {
+
+          playMatch(title, videoLink, embedUrl);
+
+        });
+
+        info.appendChild(heading);
+
+        info.appendChild(status);
+
+        info.appendChild(watchButton);
+
+        card.appendChild(img);
+
+        card.appendChild(info);
+
+        matchesList.appendChild(card);
+
+      });
+
+    } catch (error) {
+
+      console.error("Firestore error:", error);
+
+      matchesList.innerHTML =
+        '<div class="empty">Unable to load matches. Check Firestore permissions and collection.</div>';
+
+    }
+
+  }
+//jhjhjh////
+  loadMatches();
+
+})();
+
+</script>
+
+</body>
+</html>
